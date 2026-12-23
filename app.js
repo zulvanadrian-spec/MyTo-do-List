@@ -1585,6 +1585,12 @@ subjectStatsFilters.forEach((btn) => {
 renderHeatmap();
 renderSubjectStats();
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
 subjectForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const name = subjectNameInput.value.trim();
