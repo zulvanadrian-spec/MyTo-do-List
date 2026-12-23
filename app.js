@@ -1686,3 +1686,7 @@ todoForm.addEventListener("submit", (e) => {
 
 // Navigasi Bawah
 });
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
