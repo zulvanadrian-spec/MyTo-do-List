@@ -1,0 +1,15 @@
+{
+  "name": "Todo & Target Harian",
+  "short_name": "TodoFokus",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0E0F12",
+  "theme_color": "#FF7A30",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
