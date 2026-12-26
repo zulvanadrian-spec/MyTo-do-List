@@ -317,6 +317,7 @@ function renderTodos() {
     checkbox.checked = todo.done;
     checkbox.addEventListener("change", () => {
       todo.done = checkbox.checked;
+      if (todo.done) spawnSparkleBurst(checkbox);
       syncAllTodos();
     });
 
@@ -611,8 +612,29 @@ function renderSubjects() {
   });
 }
 
+function spawnSparkleBurst(targetEl) {
+  if (!targetEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const rect = targetEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dirs = [[-22, -22], [22, -20], [-24, 16], [24, 18], [0, -28]];
+  dirs.forEach(([tx, ty]) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("class", "burst-star");
+    svg.style.left = `${cx - 7}px`;
+    svg.style.top = `${cy - 7}px`;
+    svg.style.setProperty("--tx", `${tx}px`);
+    svg.style.setProperty("--ty", `${ty}px`);
+    svg.innerHTML = `<path d="M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z"/>`;
+    document.body.appendChild(svg);
+    setTimeout(() => svg.remove(), 480);
+  });
+}
+
 function startTimer(subjectId) {
   if (state.activeTimer) return;
+  spawnSparkleBurst(heroTimerCard);
   state.activeTimer = { subjectId, startTime: Date.now() };
   saveState();
   syncFocusMode();
@@ -683,8 +705,13 @@ heroTimerCard.addEventListener("mouseleave", () => {
   heroTimerCard.style.setProperty("--spot-y", "0%");
 });
 
+function formatCameraDate(dateStr) {
+  const [y, m, d] = dateStr.split("-");
+  return `'${y.slice(2)} ${m} ${d}`;
+}
+
 // Init
-todayLabel.textContent = formatReadableDate(selectedDate);
+todayLabel.textContent = formatCameraDate(selectedDate);
 updateHeaderTitle("beranda");
 setInterval(() => {
   const activeTab = document.querySelector(".nav-btn.active")?.dataset.tab || "beranda";
@@ -1205,16 +1232,88 @@ function renderStatsHero(animateCount = false) {
   requestAnimationFrame(step);
 }
 
+function awanPelangi(ctx, x, y, u) {
+  const pola = [
+    "......XXXX......",
+    "....XXXXXXXX....",
+    "..XXXXXXXXXXXX..",
+    ".XXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXX",
+    ".XXXXXXXXXXXXXX."
+  ];
+  const warna = ["#D64545", "#F28C38", "#F6D65B", "#5BB56A", "#2F5DA8", "#8A63C9"];
+
+  // pelangi (digambar dulu, di belakang awan)
+  for (let gy = -11; gy < 0; gy++) {
+    for (let gx = -11; gx < 11; gx++) {
+      const i = Math.floor(11 - Math.hypot(gx + 0.5, gy + 0.5));
+      if (i >= 0 && i < 6) {
+        ctx.fillStyle = warna[i];
+        ctx.fillRect(x + (8 + gx) * u, y + (5 + gy) * u, u, u);
+      }
+    }
+  }
+
+  // awan: garis tepi dulu, baru isi putih
+  [["#23263A", 5], ["#FFFFFF", 0]].forEach(([w, tebal]) => {
+    ctx.fillStyle = w;
+    pola.forEach((baris, r) => [...baris].forEach((c, k) => {
+      if (c === "X") ctx.fillRect(x + k * u - tebal, y + r * u - tebal, u + tebal * 2, u + tebal * 2);
+    }));
+  });
+}
+
 shareStatsBtn.addEventListener("click", async () => {
+  try {
+    await document.fonts.load('700 80px "Pixelify Sans"');
+    await document.fonts.load('400 36px "DM Sans"');
+  } catch {}
+
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
   const ctx = canvas.getContext("2d");
 
-  const styles = getComputedStyle(document.documentElement);
-  const bg = styles.getPropertyValue("--bg").trim() || "#1C1D20";
-  const text = styles.getPropertyValue("--text").trim() || "#E6E3DD";
-  const muted = styles.getPropertyValue("--muted").trim() || "#9A9C9F";
+  const bg = "#F3EBD8";
+  const surface = "#FFFDF5";
+  const line = "#23263A";
+  const accent = "#2F5DA8";
+  const red = "#D64545";
+  const yellow = "#F6D65B";
+  const pink = "#F4B6C2";
+  const muted = "#5E6075";
+
+  // Latar krem + checkerboard tipis
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1920);
+  ctx.fillStyle = "rgba(35, 38, 58, 0.04)";
+  for (let y = 0; y < 1920; y += 48) {
+    for (let x = (y / 48) % 2 === 0 ? 0 : 48; x < 1080; x += 96) {
+      ctx.fillRect(x, y, 48, 48);
+    }
+  }
+
+  // Awan + pelangi pixel
+  awanPelangi(ctx, 80, 130, 16);
+
+  // Jendela Win98 utama
+  const wx = 80, wy = 240, ww = 920, wh = 1480;
+  ctx.fillStyle = line;
+  ctx.fillRect(wx + 14, wy + 14, ww, wh);
+  ctx.fillStyle = surface;
+  ctx.fillRect(wx, wy, ww, wh);
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(wx, wy, ww, wh);
+
+  // Title bar biru
+  ctx.fillStyle = accent;
+  ctx.fillRect(wx, wy, ww, 84);
+  ctx.strokeRect(wx, wy, ww, 84);
+  ctx.fillStyle = surface;
+  ctx.font = '700 34px "Pixelify Sans", monospace';
+  ctx.textAlign = "left";
+  ctx.fillText("fokus_report.exe", wx + 28, wy + 54);
 
   const log = state.logs[selectedStatsDate];
   const sec = (log?.belajarSec || 0) + (log?.olahragaSec || 0);
@@ -1223,47 +1322,34 @@ shareStatsBtn.addEventListener("click", async () => {
     ? "Waktu Belajar Anda Hari Ini"
     : `Waktu Belajar Anda, ${formatShortDayDate(selectedStatsDate)}`;
 
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1080, 1920);
+  ctx.textAlign = "center";
+  ctx.fillStyle = red;
+  ctx.font = '700 40px "Pixelify Sans", monospace';
+  ctx.fillText(formatCameraDate(selectedStatsDate), 540, 410);
 
   ctx.fillStyle = muted;
-  ctx.font = "36px Inter, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(formatShortDayDate(selectedStatsDate), 540, 260);
-  ctx.fillText(labelText, 540, 320);
+  ctx.font = '400 34px "DM Sans", sans-serif';
+  ctx.fillText(labelText, 540, 470);
 
-  ctx.fillStyle = text;
-  ctx.font = "128px Marcellus, Georgia, serif";
-  ctx.fillText(formatShortDuration(sec), 540, 470);
+  ctx.fillStyle = line;
+  ctx.font = '700 132px "Pixelify Sans", monospace';
+  ctx.fillText(formatShortDuration(sec), 540, 620);
 
   const entries = Object.entries(log?.bySubject || {})
     .filter(([, s]) => s > 0)
     .sort((a, b) => b[1] - a[1]);
 
   if (sec > 0 && entries.length > 0) {
-    ctx.fillStyle = text;
-    ctx.font = "40px Marcellus, Georgia, serif";
-    ctx.fillText("Pembagian Waktu", 540, 600);
-
     const top = entries.slice(0, 6).map(([id, s]) => {
       const sub = state.subjects.find((x) => x.id === id);
-      return {
-        name: sub ? sub.name : "Subjek dihapus",
-        color: sub ? sub.color : muted,
-        sec: s,
-      };
+      return { name: sub ? sub.name : "Subjek dihapus", color: sub ? sub.color : muted, sec: s };
     });
     if (entries.length > 6) {
-      const restSec = entries.slice(6).reduce((a, [, s]) => a + s, 0);
-      top.push({ name: "Lainnya", color: muted, sec: restSec });
+      top.push({ name: "Lainnya", color: muted, sec: entries.slice(6).reduce((a, [, s]) => a + s, 0) });
     }
-
     const totalSubSec = top.reduce((a, x) => a + x.sec, 0);
     let angle = -Math.PI / 2;
-    const cx = 540;
-    const cy = 830;
-    const radius = 170;
-
+    const cx = 540, cy = 890, radius = 175;
     top.forEach((item) => {
       const slice = (item.sec / totalSubSec) * Math.PI * 2;
       ctx.beginPath();
@@ -1272,34 +1358,52 @@ shareStatsBtn.addEventListener("click", async () => {
       ctx.closePath();
       ctx.fillStyle = item.color;
       ctx.fill();
-      ctx.strokeStyle = bg;
+      ctx.strokeStyle = line;
       ctx.lineWidth = 4;
       ctx.stroke();
       angle += slice;
     });
 
-    let yPos = 1100;
-    ctx.font = "34px Inter, sans-serif";
+    let yPos = 1150;
+    ctx.font = '500 32px "DM Sans", sans-serif';
     top.forEach((item) => {
       const pct = Math.round((item.sec / totalSubSec) * 100);
       ctx.fillStyle = item.color;
-      ctx.beginPath();
-      ctx.arc(200, yPos - 10, 12, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = text;
+      ctx.fillRect(160, yPos - 24, 24, 24);
+      ctx.strokeRect(160, yPos - 24, 24, 24);
+      ctx.fillStyle = line;
       ctx.textAlign = "left";
-      ctx.fillText(item.name, 235, yPos);
+      ctx.fillText(item.name, 204, yPos);
       ctx.textAlign = "right";
-      ctx.fillText(`${formatShortDuration(item.sec)}  ${pct}%`, 880, yPos);
-      yPos += 62;
+      ctx.fillText(`${formatShortDuration(item.sec)}  ${pct}%`, 920, yPos);
+      yPos += 58;
     });
+  } else {
+    // Kaset pixel + teks kosong
+    ctx.fillStyle = pink;
+    ctx.fillRect(390, 820, 300, 180);
+    ctx.strokeRect(390, 820, 300, 180);
+    ctx.fillStyle = surface;
+    ctx.fillRect(430, 855, 220, 75);
+    ctx.strokeRect(430, 855, 220, 75);
+    ctx.fillStyle = yellow;
+    ctx.beginPath();
+    ctx.arc(490, 892, 22, 0, Math.PI * 2);
+    ctx.arc(590, 892, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = muted;
+    ctx.font = '700 36px "Pixelify Sans", monospace';
+    ctx.fillText("belum ada sesi, gas dulu", 540, 1080);
   }
 
+  // Stiker streak di bawah
+  ctx.fillStyle = yellow;
+  ctx.fillRect(340, 1580, 400, 76);
+  ctx.strokeRect(340, 1580, 400, 76);
+  ctx.fillStyle = line;
   ctx.textAlign = "center";
-  ctx.fillStyle = muted;
-  ctx.font = "36px Inter, sans-serif";
-  ctx.fillText(`Streak: ${computeStreak()} hari`, 540, 1680);
+  ctx.font = '700 36px "Pixelify Sans", monospace';
+  ctx.fillText(`STREAK: ${computeStreak()} HARI`, 540, 1630);
 
   canvas.toBlob(async (blob) => {
     if (!blob) return;

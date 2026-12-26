@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FF7A30" />
+  <meta name="theme-color" content="#FF7AD9" />
   <title>Todo & Target Harian</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
@@ -28,6 +28,92 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Reusable Pixel Art SVG Symbols -->
+  <svg class="pixel-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="px-floppy" viewBox="0 0 16 16">
+        <rect x="1" y="1" width="14" height="14" fill="var(--accent)" stroke="var(--line)" stroke-width="1"/>
+        <rect x="4" y="1" width="8" height="5" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+        <rect x="3" y="8" width="10" height="6" fill="var(--yellow)" stroke="var(--line)" stroke-width="1"/>
+      </symbol>
+      <symbol id="px-cd" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="7" fill="var(--pink)" stroke="var(--line)" stroke-width="1"/>
+        <circle cx="8" cy="8" r="2.2" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+      </symbol>
+      <symbol id="px-flipphone" viewBox="0 0 16 16">
+        <rect x="4" y="1" width="8" height="7" fill="var(--pink)" stroke="var(--line)" stroke-width="1"/>
+        <rect x="5" y="2" width="6" height="4" fill="var(--accent)"/>
+        <rect x="4" y="8" width="8" height="7" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+      </symbol>
+      <symbol id="px-camera" viewBox="0 0 16 16">
+        <rect x="1" y="4" width="14" height="9" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+        <rect x="4" y="2" width="4" height="2" fill="var(--yellow)" stroke="var(--line)" stroke-width="1"/>
+        <circle cx="8" cy="8.5" r="3" fill="var(--accent)" stroke="var(--line)" stroke-width="1"/>
+      </symbol>
+      <symbol id="px-console" viewBox="0 0 16 16">
+        <rect x="2" y="1" width="12" height="14" fill="var(--yellow)" stroke="var(--line)" stroke-width="1"/>
+        <rect x="4" y="3" width="8" height="5" fill="var(--accent)" stroke="var(--line)" stroke-width="1"/>
+        <rect x="4" y="10" width="3" height="3" fill="var(--line)"/>
+        <circle cx="10.5" cy="11.5" r="1.2" fill="var(--red)"/>
+      </symbol>
+      <symbol id="px-cherry" viewBox="0 0 16 16">
+        <path d="M5 10L8 3L11 10" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+        <circle cx="5" cy="11" r="3" fill="var(--red)" stroke="var(--line)" stroke-width="1"/>
+        <circle cx="11" cy="11" r="3" fill="var(--red)" stroke="var(--line)" stroke-width="1"/>
+      </symbol>
+      <symbol id="px-heart" viewBox="0 0 16 16">
+        <path d="M8 14L2 8.5C1 7 1.5 4.5 3.5 4C5 3.5 6.5 4.2 8 5.8C9.5 4.2 11 3.5 12.5 4C14.5 4.5 15 7 14 8.5L8 14Z" fill="var(--pink)" stroke="var(--line)" stroke-width="1"/>
+      </symbol>
+      <symbol id="px-star" viewBox="0 0 16 16">
+        <path d="M8 1l2 4.5L15 6l-3.6 3.4L12.3 14 8 11.7 3.7 14l.9-4.6L1 6l5-.5z" fill="var(--yellow)" stroke="var(--line)" stroke-width="1"/>
+      </symbol>
+      <symbol id="px-flower" viewBox="0 0 16 16">
+        <circle cx="8" cy="4" r="2.2" fill="var(--pink)" stroke="var(--line)" stroke-width="1"/>
+        <circle cx="8" cy="12" r="2.2" fill="var(--pink)" stroke="var(--line)" stroke-width="1"/>
+        <circle cx="4" cy="8" r="2.2" fill="var(--pink)" stroke="var(--line)" stroke-width="1"/>
+        <circle cx="12" cy="8" r="2.2" fill="var(--pink)" stroke="var(--line)" stroke-width="1"/>
+        <circle cx="8" cy="8" r="2" fill="var(--yellow)" stroke="var(--line)" stroke-width="1"/>
+      </symbol>
+      <symbol id="px-ribbon" viewBox="0 0 16 16">
+        <path d="M2 5l6 3-6 3V5zm12 0l-6 3 6 3V5z" fill="var(--pink)" stroke="var(--line)" stroke-width="1"/>
+        <circle cx="8" cy="8" r="1.5" fill="var(--red)"/>
+      </symbol>
+      <symbol id="px-cursor" viewBox="0 0 16 16">
+        <path d="M3 2l9 6-4 1 2 4-2 1-2-4-3 2z" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+      </symbol>
+      <symbol id="px-gas" viewBox="0 0 32 18">
+        <rect x="1" y="1" width="30" height="13" rx="2" fill="var(--yellow)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="16" y="10.5" text-anchor="middle" font-size="8" font-weight="700" fill="var(--line)" font-family="Pixelify Sans, monospace">gas!</text>
+      </symbol>
+      <symbol id="px-cloud" viewBox="-0.5 -0.5 17 7" shape-rendering="crispEdges">
+        <path d="M6 0h4v1h2v1h2v1h1v2h-1v1H1V5H0V3h1V2h2V1h2V0z" fill="#FFFFFF" stroke="var(--line)" stroke-width="0.6"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Background Doodles & Clouds -->
+  <div class="retro-bg-layer" aria-hidden="true">
+    <div class="cloud-wrap cw-1 has-rainbow">
+      <div class="px-rainbow"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <svg class="px-cloud-svg"><use href="#px-cloud"/></svg>
+    </div>
+    <div class="cloud-wrap cw-2">
+      <svg class="px-cloud-svg"><use href="#px-cloud"/></svg>
+    </div>
+    <div class="cloud-wrap cw-3 has-rainbow doodle-extra">
+      <div class="px-rainbow"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <svg class="px-cloud-svg"><use href="#px-cloud"/></svg>
+    </div>
+    <div class="cloud-wrap cw-4 doodle-extra">
+      <svg class="px-cloud-svg"><use href="#px-cloud"/></svg>
+    </div>
+    <svg class="doodle d1"><use href="#px-star"/></svg>
+    <svg class="doodle d2"><use href="#px-heart"/></svg>
+    <svg class="doodle d3"><use href="#px-flower"/></svg>
+    <svg class="doodle d4 doodle-extra"><use href="#px-star"/></svg>
+    <svg class="doodle d5 doodle-extra"><use href="#px-heart"/></svg>
+    <svg class="doodle d6 doodle-extra"><use href="#px-flower"/></svg>
+  </div>
   <div class="app-container">
     <header class="app-header">
       <div>
@@ -45,17 +131,43 @@
       </div>
     </header>
 
+    <div class="retro-marquee" aria-hidden="true">
+      <div class="retro-marquee-track">
+        <span>★ FOKUS DULU ★ GAS TERUS ★ FOKUS DULU ★ GAS TERUS ★ FOKUS DULU ★ GAS TERUS ★</span>
+      </div>
+    </div>
+
     <main class="main-content">
       <!-- TAB: BERANDA -->
       <section id="tab-beranda" class="tab-panel">
-        <!-- 2. Timer Besar -->
-        <section class="card hero-timer-card" id="hero-timer-card">
-          <p class="hero-timer-label">Waktu fokus anda hari ini</p>
-          <div class="hero-timer-display" id="hero-timer">00:00:00</div>
+        <!-- 2. Timer Besar (Jendela Win98 + Kaset) -->
+        <section class="card hero-timer-card retro-window" id="hero-timer-card">
+          <div class="washi-tape" aria-hidden="true"></div>
+          <svg class="card-deco deco-tl" aria-hidden="true"><use href="#px-gas"/></svg>
+          <svg class="card-deco deco-br" aria-hidden="true"><use href="#px-cherry"/></svg>
+          <div class="retro-titlebar">
+            <span class="retro-title">focus_timer.exe</span>
+            <div class="retro-win-btns" aria-hidden="true">
+              <span>_</span><span>□</span><span>×</span>
+            </div>
+          </div>
+          <div class="retro-body">
+            <svg class="cassette-svg" viewBox="0 0 64 40" aria-hidden="true">
+              <rect x="2" y="2" width="60" height="36" rx="3" fill="var(--pink)" stroke="var(--line)" stroke-width="2"/>
+              <rect x="10" y="7" width="44" height="16" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+              <circle class="cassette-reel" cx="22" cy="15" r="5" fill="var(--yellow)" stroke="var(--line)" stroke-width="1.5"/>
+              <circle class="cassette-reel" cx="42" cy="15" r="5" fill="var(--yellow)" stroke="var(--line)" stroke-width="1.5"/>
+              <rect x="18" y="29" width="28" height="6" fill="var(--line)"/>
+            </svg>
+            <p class="hero-timer-label">Waktu fokus anda hari ini</p>
+            <div class="hero-timer-display" id="hero-timer">00:00:00</div>
+          </div>
         </section>
 
         <!-- 3. Daftar Subjek -->
         <section class="card" id="subjects-section">
+          <svg class="card-deco deco-tr" aria-hidden="true"><use href="#px-floppy"/></svg>
+          <svg class="card-deco deco-bl doodle-extra" aria-hidden="true"><use href="#px-console"/></svg>
           <div class="card-header">
             <h2>Subjek</h2>
             <button type="button" id="add-subject-btn" class="btn-primary btn-sm">+ Subjek</button>
