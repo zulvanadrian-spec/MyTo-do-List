@@ -1,6 +1,6 @@
 {
-  "name": "Todo & Target Harian",
-  "short_name": "TodoFokus",
+  "name": "ZLL Fokus",
+"short_name": "TodoFokus ByZul",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
